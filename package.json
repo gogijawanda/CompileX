@@ -1,0 +1,7 @@
+{
+  "name": "compilex",
+  "private": true,
+  "dependencies": {
+    "mongodb": "^7.6.0"
+  }
+}

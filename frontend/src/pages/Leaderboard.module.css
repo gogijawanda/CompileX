@@ -1,0 +1,205 @@
+.page  { padding: 40px 24px; min-height: calc(100vh - var(--nav-h)); }
+.inner { max-width: 960px; margin: 0 auto; }
+
+.header {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 36px; gap: 16px; flex-wrap: wrap;
+}
+.title {
+  font-size: 1.9rem; font-weight: 800;
+  background: linear-gradient(90deg, var(--text-primary) 60%, var(--green));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 4px;
+}
+.sub { color: var(--text-secondary); font-size: .88rem; margin: 0; }
+
+.totalBadge {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 10px 20px; text-align: center;
+}
+.totalNum   { font-size: 1.5rem; font-weight: 800; font-family: var(--font-mono); color: var(--green); line-height: 1; }
+.totalLabel { font-size: .68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+
+.loading { display: flex; justify-content: center; padding: 80px; }
+
+
+.podium {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+}
+
+.podiumCard {
+  background: var(--bg-card);
+  border: 2px solid;
+  border-radius: var(--r-xl);
+  padding: 24px 20px 20px;
+  text-align: center;
+  min-width: 170px;
+  max-width: 210px;
+  flex: 1;
+  position: relative;
+  cursor: initial;
+  transition: transform 0.2s ease;
+}
+
+.podiumCard:hover {
+  transform: translateY(-8px);
+}
+
+.podiumFirst {
+  transform: translateY(-20px);
+}
+.podiumFirst:hover {
+  transform: translateY(-28px);
+}
+
+.podiumRankPill {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  background: var(--bg-secondary); border: 1px solid;
+  padding: 2px 14px; border-radius: 20px;
+  font-size: .68rem; font-weight: 700; font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.podiumMedal { font-size: 1.6rem; margin-bottom: 10px; line-height: 1; }
+
+.podiumAvatarWrap {
+  width: fit-content;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  outline: 2px solid;
+  outline-offset: 3px;
+}
+
+.podiumName {
+  font-weight: 700; font-size: .9rem; margin-bottom: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.youBadge {
+  display: inline-block;
+  font-size: .62rem; font-weight: 700; color: var(--green);
+  background: rgba(0,208,132,.12); padding: 2px 7px; border-radius: 4px;
+  margin-bottom: 4px;
+}
+
+.podiumRating {
+  font-size: 1.5rem; font-weight: 800;
+  font-family: var(--font-mono); line-height: 1;
+  margin-bottom: 2px;
+}
+.podiumTitle {
+  font-size: .7rem; color: var(--text-muted); margin-bottom: 14px;
+}
+
+.podiumStats {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: rgb(4, 4, 4); border-radius: var(--r-sm); padding: 8px 12px;
+}
+.podiumStat        { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.podiumStatVal     { font-size: .82rem; font-weight: 700; font-family: var(--font-mono); color: var(--text-primary); }
+.podiumStatLabel   { font-size: .62rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+
+
+.podiumSecondary {
+  transform: translateY(0px);
+}
+.podiumSecondary:hover {
+  transform: translateY(-8px);
+}
+
+
+.tableWrap {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden;
+}
+
+.tableHead,
+.tableRow {
+  display: grid;
+  grid-template-columns: 64px 1fr 100px 160px 80px 90px;
+  align-items: center;
+}
+
+.tableHead,
+.tableRow {
+  display: grid;
+  grid-template-columns: 80px 1fr 120px 180px 100px;
+  align-items: center;
+}
+
+.tableHead {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+}
+
+.tableHead > div {
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--text-muted);
+}
+
+.tableRow {
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--border);
+  transition: background .12s;
+  cursor: default;
+}
+.tableRow:last-child { border-bottom: none; }
+.tableRow:hover { background: var(--bg-hover); }
+
+.tdUser { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.userInfo { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.uname { font-weight: 600; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.ratingVal { font-family: var(--font-mono); font-weight: 700; font-size: 1rem; color: var(--purple); }
+
+.tdTitle { font-size: .85rem; color: var(--text-secondary); }
+
+.solvedVal { font-family: var(--font-mono); font-weight: 600; font-size: .95rem; color: var(--text-primary); }
+
+.rankNum { font-family: var(--font-mono); font-size: .85rem; color: var(--text-muted); }
+.medal  { font-size: 1.4rem; line-height: 1; }
+
+.youBadge {
+  display: inline-block;
+  font-size: .65rem; font-weight: 700; color: var(--green);
+  background: rgba(0,208,132,.12); padding: 3px 9px; border-radius: 4px;
+}
+
+
+.empty { padding: 60px; text-align: center; color: var(--text-muted); font-size: .875rem; }
+
+
+@media (max-width: 760px) {
+  .tableHead, .tableRow { grid-template-columns: 48px 1fr 80px 80px; }
+  .thTitle, .tdTitle{ display: none; }
+  .page { padding: 24px 16px; }
+  .title { font-size: 1.5rem; }
+}
+
+@media (max-width: 600px) {
+  .podium { gap: 8px; }
+  .podiumCard  { min-width: 120px; max-width: 160px; padding: 18px 12px 14px; }
+  .podiumFirst { transform: translateY(-10px); }
+  .podiumFirst:hover { transform: translateY(-16px); }
+  .podiumRating { font-size: 1.2rem; }
+}
+
+@media (max-width: 480px) {
+  .tableHead, .tableRow { grid-template-columns: 44px 1fr 70px; }
+  .thRating, .tdRating { display: none; }
+  .podiumCard { min-width: 100px; padding: 16px 8px 12px; }
+  .podiumName { font-size: .8rem; }
+  .podiumStats { padding: 6px 8px; gap: 6px; }
+  .tableRow { padding: 10px 12px; }
+  .tableHead { padding: 8px 12px; }
+}

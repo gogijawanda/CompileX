@@ -1,0 +1,154 @@
+.modal { max-width: 440px; width: 100%; }
+
+.header {
+  text-align: center;
+  margin-bottom: 18px;
+  position: relative;
+}
+.header h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  margin-bottom: 4px;
+}
+
+.backBtn {
+  position: absolute; left: 0; top: 2px;
+  background: none; border: none;
+  color: var(--text-muted); font-size: .8rem; font-weight: 500;
+  cursor: pointer; padding: 0; transition: color .15s;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.backBtn:hover { color: var(--text-primary); }
+
+.planSelector {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 14px;
+}
+
+.planCard {
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  padding: 8px 10px 12px;
+  border-radius: var(--r-lg);
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  cursor: pointer; transition: var(--ease);
+  text-align: center;
+}
+.planCard:hover { border-color: var(--border-light); background: var(--bg-hover); }
+
+.planCardActive {
+  border-color: var(--green) !important;
+  background: rgba(0,208,132,.06) !important;
+  box-shadow: 0 0 20px rgba(0,208,132,.08);
+}
+
+.planBadge {
+  position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+  background: var(--green); color: #000;
+  font-size: .58rem; font-weight: 800;
+  padding: 3px 12px; border-radius: 20px;
+  white-space: nowrap; text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.planLabel {
+  font-size: .68rem; font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: .08em;
+  margin-top: 6px;
+}
+.planPrice  { display: flex; align-items: baseline; gap: 3px; }
+.planAmount { font-size: 1.5rem; font-weight: 800; color: var(--text-primary); font-family: var(--font-mono); }
+.planPer    { font-size: .7rem; color: var(--text-muted); }
+.planDesc   { font-size: .68rem; color: var(--text-muted); margin-top: 1px; }
+
+.features {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-bottom: 16px; padding: 12px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+.feat {
+  display: flex; align-items: center; gap: 10px;
+  font-size: .82rem; color: var(--text-secondary);
+  line-height: 1.4;
+}
+.featCheck {
+  color: var(--green); font-weight: 800;
+  font-size: .8rem; flex-shrink: 0;
+  width: 16px; text-align: center;
+}
+
+.orderSection {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 0;
+}
+
+.orderRow {
+  display: flex; justify-content: space-between;
+  align-items: center; padding: 9px 0;
+}
+.orderRow:first-child { padding-top: 4px; }
+.orderRow:last-child  { padding-bottom: 4px; }
+
+.orderLabel    { font-size: .8rem; color: var(--text-secondary); line-height: 1.3; }
+.orderSubLabel { font-size: .7rem; color: var(--text-muted); margin-top: 2px; }
+.orderVal      { font-size: .875rem; color: var(--text-primary); font-weight: 500; }
+
+.orderDivider  { height: 1px; background: var(--border); margin: 0; }
+
+.totalAmt {
+  font-size: 1.1rem; font-weight: 800;
+  color: var(--green); font-family: var(--font-mono);
+}
+
+.secureNote {
+  text-align: center; font-size: .72rem;
+  color: var(--text-muted); margin: 12px 0 2px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+
+.actionBtn {
+  justify-content: center;
+  font-size: .88rem; font-weight: 700;
+  padding: 12px; margin-top: 10px;
+  letter-spacing: .01em;
+}
+
+/* ── Mobile ──────────────────────────────────────── */
+@media (max-width: 640px) {
+  .modal { max-width: 100%; }
+  .header { margin-bottom: 14px; }
+  .header h2 { font-size: 1.05rem; }
+  .planSelector { gap: 8px; margin-bottom: 12px; }
+  .planAmount { font-size: 1.35rem; }
+  .planLabel { font-size: .62rem; }
+  .planDesc { font-size: .62rem; }
+  .features { padding: 10px 12px; gap: 5px; margin-bottom: 12px; }
+  .feat { font-size: .78rem; gap: 8px; }
+  .orderSection { padding: 10px 12px; }
+  .orderRow { padding: 7px 0; }
+  .orderLabel { font-size: .76rem; }
+  .orderVal { font-size: .82rem; }
+  .totalAmt { font-size: 1rem; }
+  .secureNote { font-size: .68rem; }
+  .actionBtn { font-size: .85rem; padding: 11px; }
+}
+
+@media (max-width: 400px) {
+  .header h2 { font-size: .98rem; }
+  .planSelector { gap: 7px; }
+  .planAmount { font-size: 1.2rem; }
+  .planBadge { font-size: .54rem; padding: 2px 9px; }
+  .features { padding: 9px 11px; }
+  .feat { font-size: .74rem; }
+  .orderSection { padding: 8px 10px; }
+  .actionBtn { font-size: .82rem; padding: 10px; }
+}

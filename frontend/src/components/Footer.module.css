@@ -1,0 +1,21 @@
+.footer { margin-top: auto; padding: 20px 40px; border-top: 1px solid var(--border); background: rgba(16,21,30,.7); }
+.inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1440px; margin: 0 auto; }
+.brandLink { flex: 0 0 auto; }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--green); }
+.links { display: flex; justify-content: center; flex-wrap: wrap; gap: 19px; }
+.links a { color: var(--text-muted); font-size: .73rem; transition: color .15s ease; }
+.links a:hover { color: var(--text-primary); }
+.right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; color: var(--text-muted); font-size: .67rem; }
+.right span:first-child { color: var(--text-secondary); }
+@media (max-width: 760px) {
+  .footer { padding: 18px 24px; }
+  .inner { align-items: flex-start; flex-wrap: wrap; }
+  .links { order: 3; justify-content: flex-start; width: 100%; }
+  .right { margin-left: auto; text-align: right; }
+}
+@media (max-width: 460px) {
+  .footer { padding: 17px; }
+  .inner { gap: 15px; }
+  .right { font-size: .62rem; }
+  .links { gap: 14px; }
+}

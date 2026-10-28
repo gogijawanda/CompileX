@@ -1,0 +1,46 @@
+.nav { position: fixed; inset: 0 0 auto; z-index: 1000; min-height: var(--nav-h); background: rgba(11,14,20,.88); border-bottom: 1px solid rgba(52,65,84,.62); backdrop-filter: blur(18px); transition: background .18s ease, border-color .18s ease; }
+.navScrolled { background: rgba(11,14,20,.96); border-bottom-color: var(--border-light); }
+.inner { max-width: 1440px; height: var(--nav-h); margin: 0 auto; padding: 0 40px; display: flex; align-items: center; gap: 38px; }
+.logo { display: inline-flex; align-items: center; flex: 0 0 auto; color: var(--green); }
+.brand { display: inline-flex; align-items: center; gap: 9px; }
+.links { display: flex; align-items: center; gap: 4px; flex: 1; }
+.link { display: inline-flex; align-items: center; position: relative; padding: 9px 12px; color: var(--text-secondary); font-size: .82rem; font-weight: 500; border-radius: 8px; transition: color .16s ease, background .16s ease; }
+.link:hover { color: var(--text-primary); background: rgba(255,255,255,.045); }
+.active { color: var(--text-primary) !important; background: var(--green-dim) !important; }
+.activeDot { width: 5px; height: 5px; margin-left: 8px; border-radius: 50%; background: var(--brand-cyan); }
+.right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.avatarWrap { position: relative; }
+.avatar { display: grid; place-items: center; width: 38px; height: 38px; padding: 2px; border: 1px solid var(--border-light); border-radius: 50%; background: var(--bg-card); transition: border-color .16s ease; }
+.avatar:hover, .avatarOpen { border-color: var(--green); }
+.dropdown { position: absolute; top: calc(100% + 11px); right: 0; z-index: 1001; width: min(290px, calc(100vw - 24px)); padding: 8px; border: 1px solid var(--border-light); border-radius: 13px; background: #151b26; box-shadow: 0 18px 44px rgba(0,0,0,.42); animation: menuIn .14s ease-out; }
+.dropHeader { display: flex; align-items: center; gap: 11px; padding: 10px 9px 13px; }
+.dropInfo { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.dropInfo strong { overflow: hidden; color: var(--text-primary); font-size: .84rem; text-overflow: ellipsis; white-space: nowrap; }
+.dropInfo span { overflow: hidden; color: var(--text-muted); font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
+.dropDivider { height: 1px; margin: 5px 0; background: var(--border); }
+.dropdown button { display: flex; align-items: center; width: 100%; min-height: 38px; padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font-size: .81rem; text-align: left; }
+.dropdown button:hover { background: var(--bg-hover); color: var(--text-primary); }
+.dropdown .logoutBtn { color: #ff8888; }
+.hamburger { display: none; width: 40px; height: 40px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 0; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-secondary); }
+.hamburger span { width: 17px; height: 1.5px; border-radius: 2px; background: var(--text-secondary); transition: transform .18s ease, opacity .18s ease; }
+.hamburgerOpen span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.hamburgerOpen span:nth-child(2) { opacity: 0; }
+.hamburgerOpen span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+.mobileMenu { display: none; }
+.mobileLink { display: block; padding: 11px 12px; border-radius: 8px; color: var(--text-secondary); font-size: .87rem; }
+.mobileLink:hover, .mobileLinkActive { background: var(--green-dim); color: var(--text-primary); }
+.mobileCtas { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; padding-top: 13px; border-top: 1px solid var(--border); }
+@keyframes menuIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 820px) {
+  .inner { padding: 0 23px; gap: 14px; }
+  .links { gap: 0; }
+  .link { padding: 9px 8px; font-size: .76rem; }
+}
+@media (max-width: 680px) {
+  .inner { padding: 0 17px; }
+  .links { display: none; }
+  .hamburger { display: flex; }
+  .mobileMenu { display: block; max-height: 0; overflow: hidden; padding: 0 17px; border-top: 1px solid transparent; background: rgba(16,21,30,.98); transition: max-height .22s ease, padding .22s ease, border-color .22s ease; }
+  .mobileMenuOpen { max-height: 440px; padding: 12px 17px 17px; border-top-color: var(--border); }
+}
