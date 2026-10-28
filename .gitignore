@@ -1,3 +1,16 @@
+# Generated frontend and admin builds
+/frontend/dist/
+/admin/dist/
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
 
 logs
 *.log
