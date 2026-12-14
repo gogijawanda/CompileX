@@ -1,465 +1,87 @@
-# CompileX — AI-Powered Competitive Programming & Intelligent Peer Code Review Platform
+# CompileX
 
-A full-stack competitive programming platform with AI-powered tutoring, code execution, mock interviews, and a progress dashboard. Built with React, Vite, Node.js, Express, and MongoDB. Payments are disabled; existing problem and dashboard access is free.
+CompileX is a full-stack platform for practising data structures and algorithms. Choose a problem, test your code against sample inputs, then submit it against hidden test cases. You can ask the AI tutor for a hint and use your submission history to decide what to practise next.
 
-Beginner documentation: [COMPILEX_BEGINNER_GUIDE.md](COMPILEX_BEGINNER_GUIDE.md), [COMPILEX_ARCHITECTURE.md](COMPILEX_ARCHITECTURE.md), [COMPILEX_FILE_GUIDE.md](COMPILEX_FILE_GUIDE.md), and [RUN_COMPILEX.md](RUN_COMPILEX.md).
+## Features
 
----
+- **Code editor** — Run C, C++, Java, JavaScript and Python solutions with Judge0. Check verdicts for failed tests, compilation errors and timeouts.
+- **AI tutor** — Ask about an approach, review a solution or analyse its time and space complexity. Requires a configured Groq API key.
+- **Mock interviews** — Choose a company and a time limit, then work through a set of interview problems.
+- **Progress dashboard** — Review topic accuracy, practice streaks and recent submissions.
+- **Admin panel** — Manage problems, test cases and users.
 
+Problem practice and dashboard access are free. Payments are disabled.
 
-## 📸 Screenshots
+## How it works
 
-<table align="center">
-  <tr>
-    <td align="center">
-      <img src="screenshots/Home.png" ><br/>
-      <em>Home Page</em>
-    </td>
-    <td align="center">
-      <img src="screenshots/Sign.png" ><br/>
-      <em>Sign Up</em>
-    </td>
-    <td align="center">
-      <img src="screenshots/Verification.png" ><br/>
-      <em>Email Verification</em>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="screenshots/Email.png"><br/>
-      <em>Email Verification</em>
-    </td>
-      <td align="center">
-      <img src="screenshots/Problem.png"><br/>
-      <em>Problem List</em>
-    </td>
-      <td align="center">
-      <img src="screenshots/Solve.png"><br/>
-      <em>Solve Page</em>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="screenshots/AI.png" ><br/>
-      <em>AI suggestion</em>
-    </td>
-      <td align="center">
-      <img src="screenshots/Profile.png"><br/>
-      <em>Profile Page</em>
-    </td>
-     <td align="center">
-      <img src="screenshots/Help.png" ><br/>
-      <em>Help Page</em>
-    </td>
-  </tr>
-</table>
+| Component | Technology | Role |
+| --- | --- | --- |
+| `frontend/` | React, Vite | Problem browser, editor and dashboard |
+| `backend/` | Node.js, Express, Mongoose | Authentication, submissions and AI requests |
+| `admin/` | React, Vite | Problem and user management |
+| Database | MongoDB | Stores users, problems and submissions |
+| Code execution | Judge0, Docker | Runs submitted code and returns results |
+| AI assistance | Groq API | Connects the tutor to a configured model such as Llama |
 
----
+## Run locally
 
-## 🌐 [Live Demo](https://codeforgeai.in)
+Install Node.js with npm and have a MongoDB connection ready. For code execution, start a separate Judge0 instance using Docker Compose or use an existing Judge0 service.
 
-## 🌟 Features
+### 1. Install dependencies
 
-### ⚡ Real Code Execution
-- Judge0-powered code runner supporting **C++, Python, Java, C, and JavaScript**
-- Run against sample test cases or submit against all hidden test cases
-- Live verdict: Accepted, Wrong Answer, Runtime Error, TLE, Compilation Error
+For a fresh checkout using GitHub SSH access, run the following commands. If you already have CompileX, start in the project root and skip the first two lines.
 
-### 🤖 AI Tutor & Code Review
-- Groq **LLaMA 3.3 70B**-powered AI tutor embedded in the problem solver
-- Gives hints, approach strategies, and complexity analysis without spoiling solutions
-- AI Code Review — feedback on submitted solutions (requires Groq configuration)
-
-### 💼 Problem Library
-- 160+ handcrafted DSA problems with difficulty ratings (Easy / Medium / Hard)
-- Company tags (Google, Amazon, Microsoft, Facebook, Apple, etc.)
-- All visible problems are available for free
-- "Pick Random" for spontaneous practice
-
-### 📊 ML-Powered Dashboard
-- **Weakness Radar** — SVG radar chart showing accuracy per DSA topic
-- **Interview Readiness Score** — per-company readiness based on solved problems
-- **Smart Recommendations** — ML picks the best next problems based on weak tags
-- **30-Day Study Plan** — personalised milestones with progress bars
-- **Submission Heatmap** — GitHub-style activity calendar
-
-### 🎤 Mock Interview Mode
-- Choose target company (Google, Amazon, Microsoft, etc.) and duration (45/90/120 min)
-- 3 problems picked (1 Easy, 1 Medium, 1 Hard) from company-tagged pool
-- Countdown timer with urgency alerts
-- Scored result on completion
-
-### 🏆 Leaderboard & Rating
-- Global leaderboard ranked by rating points
-- Rating titles from Beginner → Legendary Coder
-- Streak tracking, coin system, and podium display for top 3
-
-### 💳 Payments
-- Disabled for this free college project. No payment credentials are required.
-
-### 🔐 Auth System
-- Email/password with 6-digit OTP verification
-- Google & GitHub OAuth via Firebase
-- JWT access tokens (15 min) + HTTP-only refresh tokens (1 year)
-- Forgot password with OTP-based reset flow
-- Automatic cleanup of unverified accounts after 24 hours
-
-### 🎨 UI/UX
-- Fully responsive — mobile, tablet, desktop
-- Dark theme with CSS variable design token system
-- Resizable split-panel problem solver
-- Page transition animations and skeleton loaders
-- Offline detection banner
-
----
-
-## 🛠️ Technologies Used
-
-### Frontend 
-
-| Technology             | Purpose                        | Version  |
-|------------------------|--------------------------------|----------|
-| React                  | UI Framework                   | 18+      |
-| Vite                   | Build Tool                     | 5+       |
-| React Router DOM       | Client-side Routing            | 6+       |
-| TanStack React Query   | Data Fetching & Caching        | 5+       |
-| Axios                  | HTTP Client                    | 1+       |
-| Firebase               | Google & GitHub OAuth          | 10+      |
-| React Icons            | Icon Library                   | 5+       |
-| React Helmet Async     | SEO & Meta Tags                | 3+       |
-| CSS Modules            | Component-scoped Styling       | —        |
-
-### Backend 
-
-| Technology          | Purpose                        | Version |
-|---------------------|--------------------------------|---------|
-| Node.js             | Runtime Environment            | 18+     |
-| Express.js          | Web Framework                  | 4+      |
-| MongoDB + Mongoose  | Database & ODM                 | 8+      |
-| bcryptjs            | Password Hashing               | 2+      |
-| jsonwebtoken        | JWT Auth                       | 9+      |
-| Nodemailer          | Transactional Email (dev)      | 6+      |
-| Resend HTTP API     | Transactional Email (prod)     | —       |
-| Razorpay            | Legacy dependency; payments disabled | 2+ |
-| Multer + Sharp      | File Upload & Image Processing | —       |
-| node-fetch          | Groq AI API calls              | 3+      |
-| dotenv              | Environment Variables          | 16+     |
-| cors                | Cross-Origin Resource Sharing  | 2+      |
-| cookie-parser       | HTTP Cookie Parsing            | 1+      |
-| express-rate-limit  | API Rate Limiting              | 8+      |
-
-### Admin Panel 
-
-| Technology | Purpose         | Version |
-|------------|-----------------|---------|
-| React      | UI Framework    | 18+     |
-| Vite       | Build Tool      | 5+      |
-
-### DevOps & Tools
-
-| Tool      | Purpose               |
-|-----------|-----------------------|
-| Vercel    | Frontend Deployment   |
-| Render    | Backend Deployment    |
-| Judge0    | Code Execution Engine |
-| Nodemon   | Dev Server Auto-reload|
-| Git       | Version Control       |
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js `>= 18.0.0`
-- npm `>= 8.0.0`
-- MongoDB URI (Atlas or local)
-- Groq API key ([get one free at console.groq.com](https://console.groq.com)) for AI
-- Judge0/RapidAPI key for code execution
-- Email provider credentials and Firebase config for email OTP and social sign-in
-
-### Installation Steps
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/gogijawanda/CompileX.git
-   cd compilex
-   ```
-
-2. **Install Backend Dependencies**
-   ```bash
-   cd backend
-   npm install
-   ```
-
-3. **Install Frontend Dependencies**
-   ```bash
-   cd frontend
-   npm install
-   ```
-
-4. **Install Admin Dependencies**
-   ```bash
-   cd admin
-   npm install
-   ```
-
-5. **Backend Environment Variables — create `.env` in `backend/`**
-   ```env
-   PORT=5000
-   MONGODB_URI=your_mongodb_connection_string
-   JWT_SECRET=your_super_secret_jwt_key
-   REFRESH_TOKEN_SECRET=any_random_long_string
-   GROQ_API_KEY=your_groq_api_key
-   FRONTEND_URL=http://localhost:5173
-   ADMIN_URL=http://localhost:3001
-   GMAIL_USER=yourname@gmail.com
-   GMAIL_PASS=xxxx_xxxx_xxxx_xxxx
-   NODE_ENV=development
-   ```
-
-6. **Frontend Environment Variables — create `.env` in `frontend/`**
-   ```env
-   VITE_API_URL=http://localhost:5000
-   VITE_FIREBASE_API_KEY=your_firebase_api_key
-   VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-   VITE_FIREBASE_PROJECT_ID=your_project_id
-   VITE_FIREBASE_APP_ID=your_app_id
-   ```
-
-7. **Start the Backend**
-   ```bash
-   cd backend
-   npm run dev
-   # Server runs on http://localhost:5000 after MongoDB connects
-   ```
-
-8. **Start the Frontend** (in a new terminal)
-   ```bash
-   cd frontend
-   npm run dev
-   # Client runs on http://localhost:5173
-   ```
-
-9. **Start the Admin Panel** (optional, in a new terminal)
-   ```bash
-   cd admin
-   npm run dev
-   # Admin runs on http://localhost:5174
-   ```
-
----
-
-## 📖 Usage Guide
-
-### Navigating the Platform
-
-- **Home** — Landing page with hero section and features overview
-- **Problems** — Browse all DSA problems with filters by difficulty, tag, and company
-- **Problem Solver** — Split-panel editor with description, AI Tutor, and submission tabs
-- **Dashboard** — ML insights, submission heatmap, and mock interview
-- **Leaderboard** — Global ranking by rating points
-- **Profile** — Personal stats, badge collection, and submission history
-
-### Using the Problem Solver
-
-1. Navigate to **Problems** and click any problem
-2. Select your preferred language (C++, Python, Java, C, JavaScript)
-3. Write your solution in the code editor
-4. Click **▶ Run** to test against sample cases
-5. Click **Submit** to judge against all hidden test cases
-6. Use the **AI Tutor** tab for hints without spoilers
-
-### Using the Admin Panel
-
-1. Navigate to `http://localhost:5174`
-2. Sign in with an admin account
-3. Manage problems (add, edit, delete, bulk upload JSON)
-4. Manage problem visibility and difficulty; all visible problems are free
-5. View and manage registered users
-6. Check platform statistics
-
----
-
-## 📁 Project Structure
-
-```
-codeforge/
-├── frontend/
-│   ├── src/
-│   │   ├── components/        # Reusable UI components
-│   │   │   ├── Navbar.jsx
-│   │   │   ├── AuthModals.jsx # Login + Register with OTP flow
-│   │   │   ├── MockInterview.jsx
-│   │   │   ├── WeaknessRadar.jsx
-│   │   │   └── ReadinessScore.jsx
-│   │   ├── context/
-│   │   │   └── AppContext.jsx  # Global auth + toast state
-│   │   ├── hooks/
-│   │   │   ├── useAuth.js      # Firebase OAuth hook
-│   │   │   └── useResizable.js # Drag-to-resize panels
-│   │   ├── pages/
-│   │   │   ├── Home.jsx
-│   │   │   ├── Problems.jsx
-│   │   │   ├── Solve.jsx       # Split-panel problem solver
-│   │   │   ├── Dashboard.jsx   # ML insights
-│   │   │   ├── Leaderboard.jsx
-│   │   │   ├── Profile.jsx
-│   │   │   └── Help.jsx
-│   │   └── styles/
-│   │       └── globals.css     # Design token system
-│   └── vite.config.js
-│
-├── backend/
-│   └── src/
-│       ├── models/
-│       │   ├── User.js
-│       │   ├── Problem.js
-│       │   └── Submission.js
-│       ├── routes/
-│       │   ├── users.js        # Auth, profile, leaderboard
-│       │   ├── problems.js     # CRUD + bulk import
-│       │   ├── submissions.js  # Run + Submit + Judge0 integration
-│       │   ├── ai.js           # Groq AI hint + code review
-│       │   └── payments.js     # Dormant legacy route; not mounted
-│       ├── middleware/
-│       │   └── auth.js         # JWT + admin middleware
-│       ├── utils/
-│       │   └── sendEmail.js    # Resend (prod) / Gmail (dev)
-│       └── server.js
-│
-└── admin/
-    └── src/
-        ├── pages/
-        │   ├── LoginPage.jsx
-        │   ├── ProblemsPage.jsx
-        │   ├── UsersPage.jsx
-        │   └── StatsPage.jsx
-        └── components/
-            ├── ProblemModal.jsx
-            └── DeleteByNumModal.jsx
+```bash
+git clone git@github.com:gogijawanda/CompileX.git
+cd CompileX
+npm --prefix backend install
+npm --prefix frontend install
+npm --prefix admin install
 ```
 
----
+### 2. Configure the environment
 
-## 🔌 API Endpoints
+On Ubuntu, these commands preserve any existing local configuration.
 
-### Auth
-| Method | Endpoint                         | Description                    |
-|--------|----------------------------------|--------------------------------|
-| POST   | `/api/users/register`            | Register with email/password   |
-| POST   | `/api/users/verify-otp-register` | Verify registration OTP        |
-| POST   | `/api/users/login`               | Login with email/password      |
-| POST   | `/api/users/logout`              | Invalidate refresh token       |
-| POST   | `/api/users/refresh`             | Refresh access token           |
-| POST   | `/api/users/oauth`               | Google / GitHub OAuth login    |
-| POST   | `/api/users/forgot-password`     | Send password reset OTP        |
-| POST   | `/api/users/verify-otp`          | Verify reset OTP               |
-| POST   | `/api/users/reset-password`      | Set new password                |
+```bash
+cp -n backend/.env.example backend/.env
+cp -n frontend/.env.example frontend/.env
+```
 
-### Problems
-| Method | Endpoint                          | Description                  |
-|--------|-----------------------------------|------------------------------|
-| GET    | `/api/problems`                   | List problems (with filters) |
-| GET    | `/api/problems/:slug`             | Get single problem           |
-| POST   | `/api/problems`                   | Create problem (admin)       |
-| PUT    | `/api/problems/:id`               | Update problem (admin)       |
-| DELETE | `/api/problems/:id`               | Delete & renumber (admin)    |
-| POST   | `/api/problems/bulk`              | Bulk import JSON (admin)     |
-| PATCH  | `/api/problems/:id/toggle-premium`| Toggle premium flag (admin)  |
+Set the following values in `backend/.env`. Replace the placeholders with your own credentials.
 
-### Submissions
-| Method | Endpoint               | Description                       |
-|--------|------------------------|-----------------------------------|
-| POST   | `/api/submissions/run` | Run code against sample test cases|
-| POST   | `/api/submissions`     | Submit for full judgement         |
-| GET    | `/api/submissions/me`  | Get user's submission history     |
+```dotenv
+PORT=5000
+MONGODB_URI=<your MongoDB connection string>
+JWT_SECRET=<a random secret>
+REFRESH_TOKEN_SECRET=<a different random secret>
+FRONTEND_URL=http://localhost:5173
+ADMIN_URL=http://localhost:5174
+JUDGE0_URL=http://localhost:2358
+```
 
-### AI
-| Method | Endpoint           | Description                    |
-|--------|--------------------|--------------------------------|
-| POST   | `/api/ai/hint`     | Get AI hint / tutor response   |
-| POST   | `/api/ai/analyze`  | AI code review                  |
+For AI assistance, set `GROQ_API_KEY` in `backend/.env`. To select a model, set `GROQ_MODEL` to an available model ID. For email verification, configure the email provider settings in the backend template.
 
-Payments are disabled. No `/api/payments` endpoints are mounted.
+In `frontend/.env`, set `VITE_API_URL=http://localhost:5000`. Configure the Firebase variables if you use Firebase sign-in.
 
+Keep private credentials in the backend environment. Commit only placeholder values in example files.
 
+### 3. Start the applications
 
----
-## 🤝 Contributing
+Run each command in a separate terminal from the CompileX project root.
 
-### How to Contribute
+| Application | Command | Local address |
+| --- | --- | --- |
+| API | `npm --prefix backend run dev` | http://localhost:5000 |
+| Student app | `npm --prefix frontend run dev` | http://localhost:5173 |
+| Admin panel | `npm --prefix admin run dev` | http://localhost:5174 |
 
-1. **Fork the Repository**
-   - Click the **Fork** button at the top right of this repository
+Wait for the API to connect to MongoDB, then open the student app. With a new database, an administrator needs to add problems and test cases before users can practise.
 
-2. **Clone Your Fork**
-   ```bash
-   git clone https://github.com/ravibhushan10/CodeforgeAI.git
-   cd codeforge
-   ```
+### 4. Check code execution
 
-3. **Create a Branch**
-   ```bash
-   git checkout -b feature/AmazingFeature
-   ```
+For a local Judge0 instance, run `curl http://localhost:2358/languages`. A list of languages confirms that the API is reachable. If the connection is refused, check that Judge0 is running and that its address matches `JUDGE0_URL`.
 
-4. **Make Your Changes**
-   - Write clean, readable code
-   - Follow the existing code style
-   - Test your changes thoroughly
+## Maintainer
 
-5. **Commit Your Changes**
-   ```bash
-   git add .
-   git commit -m 'Add some AmazingFeature'
-   ```
-
-6. **Push to Your Fork**
-   ```bash
-   git push origin feature/AmazingFeature
-   ```
-
-7. **Open a Pull Request**
-   - Go to your forked repository on GitHub
-   - Click **"Compare & pull request"**
-   - Fill in the PR form:
-     - **Title**: Brief summary (e.g., "Add dark mode animation")
-     - **Description**: What changed, why, screenshots if UI change
-     - **Related issues**: e.g., "Fixes #12"
-   - Click **"Create pull request"**
-
-
----
-
-
-## 🔮 Planned Improvements
-
-- [ ] Contests with real-time leaderboard updates
-- [ ] Discussion forum per problem
-- [ ] Editorial / official solution after solve
-- [ ] Code execution via self-hosted Judge0 instance
-- [ ] Multi-language i18n support
-- [ ] PWA with offline support
-- [ ] Email digest of recommended problems
-
----
-
-## 👨‍💻 Author
-
-**Ravi Bhushan**
-
-- 💼 LinkedIn: [https://www.linkedin.com/in/ravibhushan-kumar-55b312344](https://www.linkedin.com/in/ravibhushan-kumar-55b312344/)
--  🌐 Portfolio: [https://ravibhushan-portfolio.vercel.app](https://ravibhushan-portfolio.vercel.app)
-- 🐙 GitHub: [@ravibhushan10](https://github.com/ravibhushan10)
-- 📧 Email: ravibhushankumar87tp@gmail.com
----
-<div align="center">
-
-### ⭐ Star this repository if it helped you!
-
-**Made with ❤️ by Ravi Bhushan**
-
-[Live Demo](https://codeforgeai.in) · [Report Bug](https://github.com/ravibhushan10/CodeforgeAI/issues) · [Request Feature](https://github.com/ravibhushan10/CodeforgeAI/issues)
-
-</div>
+Gurwinder Singh · [@gogijawanda](https://github.com/gogijawanda)
