@@ -101,13 +101,19 @@ mongoose.connect(mongoUri, { dbName: 'compileX', serverSelectionTimeoutMS: 10000
     setInterval(cleanupUnverifiedAccounts, 6 * 60 * 60 * 1000);
 
 
-app.listen(PORT, () => console.log(` CompileX API  http://localhost:${PORT}`))
-  .on('error', (err) => {
-    if (err.code === 'EADDRINUSE') {
-      console.error(`Port ${PORT} is already in use. Kill the existing process and try again.`);
-      process.exit(1);
-    }
-  });
+    const startListening = (attempts = 0) => {
+      const srv = app.listen(PORT, () => console.log(` CompileX API  http://localhost:${PORT}`));
+      srv.on('error', (err) => {
+        if (err.code === 'EADDRINUSE' && attempts < 10) {
+          console.warn(`Port ${PORT} in TIME_WAIT or busy; retrying in 2s (attempt ${attempts + 1}/10)...`);
+          setTimeout(() => startListening(attempts + 1), 2000);
+        } else if (err.code === 'EADDRINUSE') {
+          console.error(`Port ${PORT} is already in use after retries. Kill the existing process and try again.`);
+          process.exit(1);
+        }
+      });
+    };
+    startListening();
   })
   .catch(err => {
     console.error('MongoDB connection failed:', err.message);

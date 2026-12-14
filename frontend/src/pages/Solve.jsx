@@ -135,6 +135,15 @@ export default function Solve() {
     if (activeTab === 'submissions') loadSubmissions();
   }, [activeTab, problem]);
 
+  const formatAiMessage = (text) => {
+    if (!text) return '';
+    return text
+      .replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, '<pre><code class="language-$1">$2</code></pre>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\n/g, '<br>');
+  };
+
   const sendAI = async (overrideMsg) => {
     if (!overrideMsg && !aiInput.trim()) return;
     const msg = overrideMsg || aiInput.trim();
@@ -144,14 +153,125 @@ export default function Solve() {
     try {
       const { data } = await axios.post('/api/ai/hint', {
         message: msg,
-        problemContext: problem ? `${problem.title} — ${problem.aiContext}` : 'General coding',
-        history: aiMessages.slice(-6).map(m => ({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.text })),
+        problemId: problem?._id,
+        problemContext: problem ? `${problem.title} — ${problem.aiContext || ''}` : 'General coding',
+        history: aiMessages.slice(-8).map(m => ({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.text })),
       });
       setAiMessages(prev => [...prev, { role: 'ai', text: data.reply }]);
-    } catch {
-      setAiMessages(prev => [...prev, { role: 'ai', text: "I'm having trouble connecting. Try again in a moment!" }]);
+    } catch (e) {
+      const errMsg = e.response?.data?.error || "I'm having trouble connecting right now. Please try again in a moment!";
+      setAiMessages(prev => [...prev, { role: 'ai', text: `⚠️ ${errMsg}` }]);
     } finally { setAiLoading(false); }
     setTimeout(() => aiChatRef.current?.scrollTo({ top: 99999, behavior: 'smooth' }), 100);
+  };
+
+  const debugFromExecution = async (failDetails) => {
+    setActiveTab('ai');
+    setAiLoading(true);
+
+    const isSubmitResult = failDetails?.verdict !== undefined;
+    const statusLabel = isSubmitResult
+      ? (failDetails.verdict || 'Submission Error')
+      : (failDetails.statusLabel || (failDetails.stderr ? 'Runtime Error' : 'Wrong Answer'));
+
+    const realStderr = failDetails?.stderr || failDetails?.compileOutput || '';
+    const testCase = isSubmitResult
+      ? failDetails.failCase
+      : { input: failDetails.input, expected: failDetails.expected, actual: failDetails.actual };
+
+    const promptUserMsg = realStderr ? `Please debug my ${lang} code. It failed with ${statusLabel}. Error:\n\`\`\`\n${realStderr}\n\`\`\`` : `Please debug my ${lang} code. It failed with ${statusLabel}.`;
+    setAiMessages(prev => [...prev, { role: 'user', text: promptUserMsg }]);
+
+    try {
+      const { data } = await axios.post('/api/ai/debug', {
+        code,
+        language: lang,
+        problemId: problem?._id,
+        problemContext: problem ? `${problem.title} — ${problem.aiContext || ''}` : 'General coding',
+        stderr: realStderr,
+        compileOutput: failDetails.compileOutput || '',
+        statusLabel,
+        testCase,
+      });
+      setAiMessages(prev => [...prev, { role: 'ai', text: data.reply }]);
+    } catch (err) {
+      const errMsg = err.response?.data?.error || "AI debugging is currently unavailable.";
+      setAiMessages(prev => [...prev, { role: 'ai', text: `⚠️ ${errMsg}` }]);
+    } finally {
+      setAiLoading(false);
+      setTimeout(() => aiChatRef.current?.scrollTo({ top: 99999, behavior: 'smooth' }), 100);
+    }
+  };
+
+  const handleQuickAction = async (action) => {
+    if (action === 'Hint') {
+      sendAI('Can you give me a progressive hint for this problem?');
+    } else if (action === 'Approach') {
+      sendAI('What algorithmic approach or data structure pattern should I consider?');
+    } else if (action === 'Complexity') {
+      if (!code.trim()) {
+        toast('Write or paste code in the editor first to analyze complexity', 'warning');
+        return;
+      }
+      setAiMessages(prev => [...prev, { role: 'user', text: `Analyze the time and space complexity of my ${lang} code.` }]);
+      setAiLoading(true);
+      try {
+        const { data } = await axios.post('/api/ai/complexity', {
+          code,
+          language: lang,
+          problemId: problem?._id,
+          problemContext: problem ? `${problem.title} — ${problem.aiContext || ''}` : 'General coding',
+        });
+        setAiMessages(prev => [...prev, { role: 'ai', text: data.reply }]);
+      } catch (err) {
+        const errMsg = err.response?.data?.error || "Could not analyze complexity right now.";
+        setAiMessages(prev => [...prev, { role: 'ai', text: `⚠️ ${errMsg}` }]);
+      } finally {
+        setAiLoading(false);
+        setTimeout(() => aiChatRef.current?.scrollTo({ top: 99999, behavior: 'smooth' }), 100);
+      }
+    } else if (action === 'Review Code') {
+      if (!code.trim()) {
+        toast('Write or paste code in the editor first to get an AI code review', 'warning');
+        return;
+      }
+      setAiMessages(prev => [...prev, { role: 'user', text: `Please review my ${lang} solution for edge cases, correctness, and improvements.` }]);
+      setAiLoading(true);
+      try {
+        const { data } = await axios.post('/api/ai/analyze', {
+          code,
+          language: lang,
+          problemId: problem?._id,
+          problemContext: problem ? `${problem.title} — ${problem.aiContext || ''}` : 'General coding',
+        });
+        setAiMessages(prev => [...prev, { role: 'ai', text: data.reply }]);
+      } catch (err) {
+        const errMsg = err.response?.data?.error || "Could not review code right now.";
+        setAiMessages(prev => [...prev, { role: 'ai', text: `⚠️ ${errMsg}` }]);
+      } finally {
+        setAiLoading(false);
+        setTimeout(() => aiChatRef.current?.scrollTo({ top: 99999, behavior: 'smooth' }), 100);
+      }
+    } else if (action === 'Debug Error') {
+      const activeFail = runResults?.[activeCase];
+      const anyFail = runResults?.find(r => !r.passed || r.stderr);
+      const submitFail = submitResult?.status === 'error' || (submitResult && submitResult.verdict !== 'Accepted');
+
+      const targetFail = (activeFail && (!activeFail.passed || activeFail.stderr))
+        ? activeFail
+        : anyFail || (submitFail ? submitResult : null);
+
+      if (!targetFail) {
+        setAiMessages(prev => [...prev, {
+          role: 'ai',
+          text: "No execution errors detected yet! Click **▶ Run** or **Submit** in the console below to test your code with Judge0 first, and I will debug any errors that occur.",
+        }]);
+        setTimeout(() => aiChatRef.current?.scrollTo({ top: 99999, behavior: 'smooth' }), 100);
+        return;
+      }
+
+      debugFromExecution(targetFail);
+    }
   };
 
   if (loading) {
@@ -285,12 +405,7 @@ export default function Solve() {
                           : 'CF'}
                       </div>
                       <div className={styles.aiBubble}
-                        dangerouslySetInnerHTML={{
-                          __html: m.text
-                            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                            .replace(/`([^`]+)`/g, '<code>$1</code>')
-                            .replace(/\n/g, '<br>'),
-                        }}
+                        dangerouslySetInnerHTML={{ __html: formatAiMessage(m.text) }}
                       />
                     </div>
                   ))}
@@ -305,8 +420,8 @@ export default function Solve() {
                 </div>
 
                 <div className={styles.aiQuick}>
-                  {['Hint', 'Approach', 'Complexity'].map(q => (
-                    <button key={q} className={styles.quickBtn} onClick={() => sendAI(q)}>{q}</button>
+                  {['Hint', 'Approach', 'Complexity', 'Review Code', 'Debug Error'].map(q => (
+                    <button key={q} className={styles.quickBtn} onClick={() => handleQuickAction(q)}>{q}</button>
                   ))}
                 </div>
                 <div className={styles.aiInputRow}>
@@ -450,6 +565,17 @@ export default function Solve() {
                           <div className={styles.errorBox}>{runResults[activeCase].stderr}</div>
                         </div>
                       )}
+                      {(!runResults[activeCase].passed || runResults[activeCase].stderr) && (
+                        <div style={{ marginTop: 12 }}>
+                          <button
+                            className="btn btn-secondary btn-sm"
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                            onClick={() => debugFromExecution(runResults[activeCase])}
+                          >
+                            🤖 Ask AI to Debug
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <div className={styles.varList}>
@@ -511,6 +637,17 @@ export default function Solve() {
                             <div className={styles.caseBlockLabel} style={{ color: 'var(--red)' }}>Your Output</div>
                             <pre className={`${styles.caseBlockPre} ${styles.caseBlockFail}`}>{submitResult.failCase.actual}</pre>
                           </div>
+                        </div>
+                      )}
+                      {submitResult.verdict !== 'Accepted' && (
+                        <div style={{ marginTop: 12 }}>
+                          <button
+                            className="btn btn-secondary btn-sm"
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                            onClick={() => debugFromExecution(submitResult)}
+                          >
+                            🤖 Ask AI to Debug Failure
+                          </button>
                         </div>
                       )}
                     </>

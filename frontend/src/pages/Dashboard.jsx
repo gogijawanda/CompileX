@@ -31,14 +31,18 @@ export default function Dashboard() {
     setReview('');
     setReviewLoad(true);
     try {
-      const { data } = await axios.post('/api/ai/hint', {
-        message: `Please review my solution for "${problem.title}". Give feedback on: time complexity, space complexity, code style, edge cases, and suggest any improvements.\n\nMy code:\n\`\`\`\n${code}\n\`\`\``,
+      const { data } = await axios.post('/api/ai/analyze', {
+        code,
+        language: user?.langPref || 'python',
+        problemId: problem._id,
         problemContext: `${problem.title} — ${problem.tags?.join(', ')}`,
-        history: [],
       });
       setReview(data.reply);
-    } catch { setReview('AI review unavailable right now.'); }
-    finally { setReviewLoad(false); }
+    } catch (e) {
+      setReview(e.response?.data?.error || 'AI review unavailable right now.');
+    } finally {
+      setReviewLoad(false);
+    }
   };
 
   if (!user) return null;

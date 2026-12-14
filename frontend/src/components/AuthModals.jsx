@@ -482,7 +482,7 @@ function LoginModal({ onClose, onSwitch }) {
             <label>Email <span className={styles.required}>*</span></label>
             <input
               className={`input ${fieldErrors.email ? styles.inputError : ''}`}
-              type="email" placeholder="you@example.com" value={email}
+              type="email" placeholder="you@compilex.com" value={email}
               onChange={e => { setEmail(e.target.value); setFieldErrors(p => ({ ...p, email: '' })); setServerError(null); setNeedsVerify(false); }}
               autoComplete="email"
             />
@@ -1002,7 +1002,7 @@ function RegisterModal({ onClose, onSwitch }) {
             <label>Full Name <span className={styles.required}>*</span></label>
             <input
               className={`input ${fieldErrors.name ? styles.inputError : ''}`}
-              placeholder="Ravi Kumar" value={name}
+              placeholder="Enter your name" value={name}
               onChange={e => { setName(e.target.value); setFieldErrors(p => ({ ...p, name: '' })); setServerError(null); }}
             />
             <FieldError msg={fieldErrors.name} />
@@ -1012,7 +1012,7 @@ function RegisterModal({ onClose, onSwitch }) {
             <label>Email <span className={styles.required}>*</span></label>
             <input
               className={`input ${fieldErrors.email ? styles.inputError : ''}`}
-              type="email" placeholder="you@example.com" value={email}
+              type="email" placeholder="you@compilex.com" value={email}
               onChange={e => { setEmail(e.target.value); setFieldErrors(p => ({ ...p, email: '' })); setServerError(null); }}
             />
             <FieldError msg={fieldErrors.email} />
