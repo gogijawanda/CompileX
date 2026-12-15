@@ -119,17 +119,17 @@ function parseOAuthError(err, providerName) {
     throw e;
   }
 
-  const code     = err.response?.data?.code;
+  const code = err.response?.data?.code;
   const provider = err.response?.data?.provider;
   if (code === 'PROVIDER_MISMATCH') {
     const registeredWith =
       provider === 'google' ? 'Google' :
-      provider === 'github' ? 'GitHub' :
-      provider === 'local'  ? 'email/password' : provider;
+        provider === 'github' ? 'GitHub' :
+          provider === 'local' ? 'email/password' : provider;
     const hint =
       provider === 'google' ? 'google' :
-      provider === 'github' ? 'github' :
-      provider === 'local'  ? 'login'  : null;
+        provider === 'github' ? 'github' :
+          provider === 'local' ? 'login' : null;
     const e = new Error(`This email is already registered with ${registeredWith}.`);
     e.friendlyMessage = e.message;
     e.hint = hint;
@@ -213,12 +213,10 @@ export function useAuth() {
         throw e;
       }
 
+      const firebaseIdToken = await u.getIdToken();
+
       return await oauthLogin({
-        name:          u.displayName || email.split('@')[0],
-        email,
-        oauthProvider: 'google',
-        oauthId:       u.uid,
-        avatarUrl:     u.photoURL || '',
+        idToken: firebaseIdToken
       });
     } catch (err) {
       return parseOAuthError(err, 'Google');
@@ -279,12 +277,10 @@ export function useAuth() {
         throw e;
       }
 
+      const firebaseIdToken = await u.getIdToken();
+
       return await oauthLogin({
-        name:          u.displayName || email.split('@')[0],
-        email,
-        oauthProvider: 'github',
-        oauthId:       u.uid,
-        avatarUrl:     u.photoURL || '',
+        idToken: firebaseIdToken
       });
     } catch (err) {
       return parseOAuthError(err, 'GitHub');

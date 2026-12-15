@@ -10,6 +10,7 @@ import {
   sendPasswordResetOtp,
   sendContactEmail,
 } from '../utils/sendEmail.js';
+import { verifyFirebaseToken } from '../config/firebaseAdmin.js';
 
 const router = express.Router();
 
@@ -501,79 +502,191 @@ router.post('/logout', authMiddleware, async (req, res) => {
 });
 
 
-
-
 router.post('/oauth', async (req, res) => {
-  try {
-    const { name, email, oauthProvider, oauthId, avatarUrl } = req.body;
+    try {
+        const { idToken } = req.body;
 
-    if (!email || !oauthProvider || !oauthId)
-      return res.status(400).json({ error: 'Missing OAuth credentials.' });
+        if (
+            typeof idToken !== 'string' ||
+            !idToken.trim()
+        ) {
+            return res.status(400).json({
+                error: 'Firebase ID token is required.'
+            });
+        }
 
-    let user = await User.findOne({ email: email.toLowerCase().trim() })
-      .populate('solved', 'number title difficulty slug')
-      .populate('attempted', 'number title difficulty slug')
-      .populate('bookmarked', 'number title difficulty slug');
+        if (!process.env.FIREBASE_PROJECT_ID) {
+            return res.status(503).json({
+                error: 'Social login is not configured.'
+            });
+        }
 
-    if (user) {
+        let decoded;
 
+        try {
+            decoded = await verifyFirebaseToken(idToken);
+        } catch (error) {
+            console.error(
+                'Firebase verification failed:',
+                error.code
+            );
 
+            return res.status(401).json({
+                error: 'Invalid or expired authentication token.'
+            });
+        }
 
+        const providerMap = {
+            'google.com': 'google',
+            'github.com': 'github'
+        };
 
+        const provider =
+            decoded.firebase?.sign_in_provider;
 
+        const oauthProvider = providerMap[provider];
 
+        if (!oauthProvider) {
+            return res.status(403).json({
+                error: 'Unsupported authentication provider.'
+            });
+        }
 
-      if (user.oauthProvider !== 'local' && user.oauthProvider !== oauthProvider) {
-        const providerName = user.oauthProvider === 'google' ? 'Google'
-          : user.oauthProvider === 'github' ? 'GitHub'
-            : 'email/password';
-        return res.status(409).json({
-          error: `This email is already registered with ${providerName}. Please use that sign-in method.`,
-          code: 'PROVIDER_MISMATCH',
-          provider: user.oauthProvider,
+        if (!decoded.email || !decoded.email_verified) {
+            return res.status(403).json({
+                error: 'A verified email address is required.'
+            });
+        }
+
+        const email = decoded.email.toLowerCase().trim();
+        const oauthId = decoded.uid;
+        const name = decoded.name || email.split('@')[0];
+        const avatarUrl = decoded.picture || '';
+
+        let user = await User.findOne({ email });
+
+        if (user) {
+
+            if (
+                user.isAdmin ||
+                user.oauthProvider !== oauthProvider ||
+                user.oauthId !== oauthId
+            ) {
+                return res.status(409).json({
+                    error:
+                        'This email already has an account. ' +
+                        'Please use your original sign-in method.',
+                    code: 'PROVIDER_MISMATCH'
+                });
+            }
+
+        } else {
+
+            user = new User({
+                name,
+                email,
+                oauthProvider,
+                oauthId,
+                avatarUrl,
+                isVerified: true,
+                passwordHash: null
+            });
+
+            await user.save();
+        }
+
+        user = await User.findById(user._id)
+            .populate('solved', 'number title difficulty slug')
+            .populate('attempted', 'number title difficulty slug')
+            .populate('bookmarked', 'number title difficulty slug');
+
+        const accessToken = await issueTokens(user, res);
+
+        return res.json({
+            token: accessToken,
+            user: sanitize(user)
         });
-      }
 
+    } catch (error) {
+        console.error('OAuth login error:', error.message);
 
-      user.oauthProvider = oauthProvider;
-      user.oauthId = oauthId;
-      if (avatarUrl && !user.avatarUrl) user.avatarUrl = avatarUrl;
-      user.isVerified = true;
-      await user.save();
-
-
-
-
-      user = await User.findById(user._id)
-        .populate('solved', 'number title difficulty slug')
-        .populate('attempted', 'number title difficulty slug')
-        .populate('bookmarked', 'number title difficulty slug');
-    } else {
-      user = new User({
-        name: name?.trim() || email.split('@')[0],
-        email: email.toLowerCase().trim(),
-        oauthProvider,
-        oauthId,
-        avatarUrl: avatarUrl || '',
-        isVerified: true,
-        passwordHash: null,
-      });
-      await user.save();
-
-      user = await User.findById(user._id)
-        .populate('solved', 'number title difficulty slug')
-        .populate('attempted', 'number title difficulty slug')
-        .populate('bookmarked', 'number title difficulty slug');
+        return res.status(500).json({
+            error: 'OAuth sign-in failed. Please try again.'
+        });
     }
-
-    const accessToken = await issueTokens(user, res);
-    return res.json({ token: accessToken, user: sanitize(user) });
-
-  } catch (err) {
-    console.error('OAuth login error:', err);
-    res.status(500).json({ error: 'OAuth sign-in failed. Please try again.' });
-  }
 });
+
+// router.post('/oauth', async (req, res) => {
+//   try {
+//     const { name, email, oauthProvider, oauthId, avatarUrl } = req.body;
+
+//     if (!email || !oauthProvider || !oauthId)
+//       return res.status(400).json({ error: 'Missing OAuth credentials.' });
+
+//     let user = await User.findOne({ email: email.toLowerCase().trim() })
+//       .populate('solved', 'number title difficulty slug')
+//       .populate('attempted', 'number title difficulty slug')
+//       .populate('bookmarked', 'number title difficulty slug');
+
+//     if (user) {
+
+
+
+
+
+
+
+//       if (user.oauthProvider !== 'local' && user.oauthProvider !== oauthProvider) {
+//         const providerName = user.oauthProvider === 'google' ? 'Google'
+//           : user.oauthProvider === 'github' ? 'GitHub'
+//             : 'email/password';
+//         return res.status(409).json({
+//           error: `This email is already registered with ${providerName}. Please use that sign-in method.`,
+//           code: 'PROVIDER_MISMATCH',
+//           provider: user.oauthProvider,
+//         });
+//       }
+
+
+//       user.oauthProvider = oauthProvider;
+//       user.oauthId = oauthId;
+//       if (avatarUrl && !user.avatarUrl) user.avatarUrl = avatarUrl;
+//       user.isVerified = true;
+//       await user.save();
+
+
+
+
+//       user = await User.findById(user._id)
+//         .populate('solved', 'number title difficulty slug')
+//         .populate('attempted', 'number title difficulty slug')
+//         .populate('bookmarked', 'number title difficulty slug');
+//     } else {
+//       user = new User({
+//         name: name?.trim() || email.split('@')[0],
+//         email: email.toLowerCase().trim(),
+//         oauthProvider,
+//         oauthId,
+//         avatarUrl: avatarUrl || '',
+//         isVerified: true,
+//         passwordHash: null,
+//       });
+//       await user.save();
+
+//       user = await User.findById(user._id)
+//         .populate('solved', 'number title difficulty slug')
+//         .populate('attempted', 'number title difficulty slug')
+//         .populate('bookmarked', 'number title difficulty slug');
+//     }
+
+//     const accessToken = await issueTokens(user, res);
+//     return res.json({ token: accessToken, user: sanitize(user) });
+
+//   } catch (err) {
+//     console.error('OAuth login error:', err);
+//     res.status(500).json({ error: 'OAuth sign-in failed. Please try again.' });
+//   }
+// });
 
 
 
