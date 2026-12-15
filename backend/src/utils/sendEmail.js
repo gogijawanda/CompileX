@@ -1,5 +1,51 @@
 const isProd = process.env.NODE_ENV === 'production';
 
+async function sendViaBrevo({ to, subject, html }) {
+    const apiKey = process.env.BREVO_API_KEY;
+    const senderEmail = process.env.BREVO_SENDER_EMAIL;
+
+    if (!apiKey || !senderEmail) {
+        throw new Error("Brevo email configuration is missing.");
+    }
+
+    const response = await fetch(
+        "https://api.brevo.com/v3/smtp/email",
+        {
+            method: "POST",
+            headers: {
+                "accept": "application/json",
+                "api-key": apiKey,
+                "content-type": "application/json"
+            },
+            body: JSON.stringify({
+                sender: {
+                    name: "CompileX",
+                    email: senderEmail
+                },
+                to: [
+                    {
+                        email: to
+                    }
+                ],
+                subject: subject,
+                htmlContent: html
+            }),
+            signal: AbortSignal.timeout(15000)
+        }
+    );
+
+    if (!response.ok) {
+        console.error("Brevo API error:", response.status);
+        throw new Error("Unable to send email.");
+    }
+
+    const data = await response.json();
+
+    console.log("Email accepted by Brevo:", data.messageId);
+
+    return data;
+}
+
 async function sendViaResend({ to, subject, html }) {
   if (!process.env.RESEND_API_KEY) {
     throw new Error('RESEND_API_KEY is not set in environment variables.');
@@ -72,22 +118,50 @@ async function sendViaGmail({ to, subject, html }) {
   return result;
 }
 
+// async function send({ to, subject, html }) {
+//   console.log(`📬 [Email] Sending "${subject}" to ${to} via ${isProd ? 'Resend HTTP' : 'Gmail'}`);
+//   if (isProd) {
+//     return sendViaResend({ to, subject, html });
+//   } else {
+//     return sendViaGmail({ to, subject, html });
+//   }
+// }
+
 async function send({ to, subject, html }) {
-  console.log(`📬 [Email] Sending "${subject}" to ${to} via ${isProd ? 'Resend HTTP' : 'Gmail'}`);
-  if (isProd) {
-    return sendViaResend({ to, subject, html });
-  } else {
-    return sendViaGmail({ to, subject, html });
-  }
+    if (isProd) {
+        return sendViaBrevo({
+            to,
+            subject,
+            html
+        });
+    }
+
+    return sendViaGmail({
+        to,
+        subject,
+        html
+    });
 }
+
+// if (isProd) {
+//   if (!process.env.RESEND_API_KEY) {
+//     console.error('❌ RESEND_API_KEY is not set — emails will NOT send in production.');
+//     console.error('   → Sign up at resend.com, create an API key, set RESEND_API_KEY in Render env vars.');
+//   }
+// }
 
 if (isProd) {
-  if (!process.env.RESEND_API_KEY) {
-    console.error('❌ RESEND_API_KEY is not set — emails will NOT send in production.');
-    console.error('   → Sign up at resend.com, create an API key, set RESEND_API_KEY in Render env vars.');
-  }
+    if (
+        !process.env.BREVO_API_KEY ||
+        !process.env.BREVO_SENDER_EMAIL
+    ) {
+        console.error(
+            "Brevo email configuration is missing."
+        );
+    } else {
+        console.log("Brevo email configuration loaded.");
+    }
 }
-
 
 export async function sendVerificationEmail(toEmail, name, token) {
   const url = `${process.env.FRONTEND_URL}/verify-email?token=${token}`;
