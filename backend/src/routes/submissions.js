@@ -19,8 +19,13 @@ const JUDGE0_LANG = { cpp: 54, python: 71, java: 62, c: 50, javascript: 63 };
 const JUDGE0_URL = (process.env.JUDGE0_URL || 'http://localhost:2358').replace(/\/+$/, '');
 const JUDGE0_BATCH_URL = `${JUDGE0_URL}/submissions/batch`;
 
-const judge0Headers = { 'Content-Type': 'application/json' };
-
+// const judge0Headers = { 'Content-Type': 'application/json' };
+const judge0Headers = {
+    'Content-Type': 'application/json',
+    ...(process.env.JUDGE0_TOKEN && {
+        'X-Judge0-Token': process.env.JUDGE0_TOKEN
+    })
+};
 const fixInput = s => s.replace(/\\n/g, '\n');
 
 
